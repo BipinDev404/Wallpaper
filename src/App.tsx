@@ -99,7 +99,7 @@ export default function App() {
 
   return (
     <div
-      className={`flex min-h-dvh flex-col bg-[#f4f4f2] text-[#18181b] transition-colors duration-200 dark:bg-[#0d0e10] dark:text-[#eceef2] ${
+      className={`flex min-h-dvh flex-col bg-white text-black transition-colors duration-150 dark:bg-black dark:text-white ${
         view === 'editor' ? 'lg:h-dvh lg:overflow-hidden' : ''
       }`}
     >

@@ -63,11 +63,11 @@ export function EditorSidebar({
   const isPhone = isPhoneAspect(config.width, config.height);
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col bg-white dark:bg-black">
       <div className="subtle-scroll flex-1 overflow-y-auto px-5 pb-6">
         {/* Size */}
         <Section title="Size">
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid grid-cols-2 gap-px border border-black/20 bg-black/20 dark:border-white/20 dark:bg-white/20">
             {SIZE_PRESETS.map((preset) => {
               const active =
                 config.width === preset.width && config.height === preset.height;
@@ -83,14 +83,16 @@ export function EditorSidebar({
                       quoteOffsetY: 0,
                     })
                   }
-                  className={`flex items-center justify-between rounded-md border px-2.5 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${
+                  className={`flex items-center justify-between px-2.5 py-2 text-left transition-colors duration-120 focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:focus-visible:outline-white ${
                     active
-                      ? 'border-[#18181b] bg-[#18181b] text-white dark:border-[#f4f4f5] dark:bg-[#f4f4f5] dark:text-[#111214]'
-                      : 'border-[#e2e2dc] bg-transparent text-[#3f3f46] hover:border-[#c8c8c0] hover:bg-black/[0.02] dark:border-[#262932] dark:text-[#b4b8c2] dark:hover:border-[#393d49] dark:hover:bg-white/[0.02]'
+                      ? 'bg-black text-white dark:bg-white dark:text-black'
+                      : 'bg-white text-black/70 hover:bg-black/[0.04] hover:text-black dark:bg-black dark:text-white/70 dark:hover:bg-white/[0.06] dark:hover:text-white'
                   }`}
                 >
-                  <span className="text-[11px] font-medium opacity-70">{preset.category}</span>
-                  <span className="font-mono tabular-nums text-[11px]">
+                  <span className="text-[10px] font-medium uppercase tracking-[0.04em] opacity-65">
+                    {preset.category}
+                  </span>
+                  <span className="font-mono tabular-nums text-[10px]">
                     {preset.width}×{preset.height}
                   </span>
                 </button>
@@ -100,7 +102,7 @@ export function EditorSidebar({
 
           <div className="grid grid-cols-2 gap-2.5 pt-1">
             <label className="space-y-1">
-              <span className="block text-[11px] text-[#68686f] dark:text-[#8f94a0]">
+              <span className="block text-[11px] text-black/55 dark:text-white/55">
                 Width
               </span>
               <input
@@ -112,11 +114,11 @@ export function EditorSidebar({
                   const v = parseInt(e.target.value, 10);
                   if (!Number.isNaN(v)) onChange({ width: clamp(v, 320, 8000) });
                 }}
-                className="w-full rounded-md border border-[#dcdcd6] bg-[#fafaf8] px-2.5 py-1.5 font-mono tabular-nums text-[12px] text-[#18181b] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current dark:border-[#2a2d35] dark:bg-[#191b21] dark:text-[#eceef2]"
+                className="w-full border border-black/25 bg-white px-2.5 py-1.5 font-mono tabular-nums text-[12px] text-black focus-visible:border-black focus-visible:outline-none dark:border-white/25 dark:bg-black dark:text-white dark:focus-visible:border-white"
               />
             </label>
             <label className="space-y-1">
-              <span className="block text-[11px] text-[#68686f] dark:text-[#8f94a0]">
+              <span className="block text-[11px] text-black/55 dark:text-white/55">
                 Height
               </span>
               <input
@@ -128,12 +130,12 @@ export function EditorSidebar({
                   const v = parseInt(e.target.value, 10);
                   if (!Number.isNaN(v)) onChange({ height: clamp(v, 320, 8000) });
                 }}
-                className="w-full rounded-md border border-[#dcdcd6] bg-[#fafaf8] px-2.5 py-1.5 font-mono tabular-nums text-[12px] text-[#18181b] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current dark:border-[#2a2d35] dark:bg-[#191b21] dark:text-[#eceef2]"
+                className="w-full border border-black/25 bg-white px-2.5 py-1.5 font-mono tabular-nums text-[12px] text-black focus-visible:border-black focus-visible:outline-none dark:border-white/25 dark:bg-black dark:text-white dark:focus-visible:border-white"
               />
             </label>
           </div>
           {isPhone && (
-            <p className="text-[11px] leading-snug text-[#68686f] dark:text-[#8f94a0]">
+            <p className="text-[11px] leading-snug text-black/55 dark:text-white/55">
               Quote clears the lock screen clock.
             </p>
           )}
@@ -151,7 +153,7 @@ export function EditorSidebar({
             columns={2}
           />
 
-          <div className="grid grid-cols-3 gap-2 pt-0.5">
+          <div className="grid grid-cols-3 gap-px border border-black/20 bg-black/20 dark:border-white/20 dark:bg-white/20">
             {BACKGROUND_PRESETS.map((preset) => {
               const active =
                 config.bgColor.toLowerCase() === preset.color.toLowerCase() &&
@@ -170,16 +172,16 @@ export function EditorSidebar({
                       quoteColor: preset.defaultQuoteColor,
                     })
                   }
-                  className={`group flex flex-col items-center gap-1.5 rounded-md p-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${
+                  className={`group flex flex-col items-start gap-1.5 p-2 transition-colors focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:focus-visible:outline-white ${
                     active
-                      ? 'bg-[#eaeae5] dark:bg-[#22252d]'
-                      : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+                      ? 'bg-black text-white dark:bg-white dark:text-black'
+                      : 'bg-white text-black/70 hover:bg-black/[0.04] hover:text-black dark:bg-black dark:text-white/70 dark:hover:bg-white/[0.06] dark:hover:text-white'
                   }`}
                 >
                   <span
-                    className={`h-6 w-full rounded border transition-transform group-hover:scale-[1.03] ${
+                    className={`h-5 w-full border ${
                       active
-                        ? 'border-[#18181b] dark:border-[#f4f4f5]'
+                        ? 'border-white/40 dark:border-black/30'
                         : 'border-black/15 dark:border-white/15'
                     }`}
                     style={{
@@ -189,7 +191,7 @@ export function EditorSidebar({
                           : preset.color,
                     }}
                   />
-                  <span className="truncate text-[11px] text-[#52525b] dark:text-[#a1a1aa]">
+                  <span className="w-full truncate text-left text-[10px] font-medium tracking-[0.02em]">
                     {preset.name}
                   </span>
                 </button>
@@ -250,6 +252,7 @@ export function EditorSidebar({
           action={
             <Toggle
               label=""
+              ariaLabel="Toggle grid"
               checked={config.gridEnabled}
               onChange={(gridEnabled) => onChange({ gridEnabled })}
             />
@@ -316,6 +319,7 @@ export function EditorSidebar({
           action={
             <Toggle
               label=""
+              ariaLabel="Toggle quote"
               checked={config.quoteEnabled}
               onChange={(quoteEnabled) => onChange({ quoteEnabled })}
             />
@@ -330,7 +334,7 @@ export function EditorSidebar({
                   placeholder="Line 1"
                   maxLength={60}
                   onChange={(e) => onChange({ quoteLine1: e.target.value })}
-                  className="w-full rounded-md border border-[#dcdcd6] bg-[#fafaf8] px-2.5 py-2 text-[13px] text-[#18181b] placeholder:text-[#9c9ca3] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current dark:border-[#2a2d35] dark:bg-[#191b21] dark:text-[#eceef2] dark:placeholder:text-[#636773]"
+                  className="w-full border border-black/25 bg-white px-2.5 py-2 text-[13px] text-black placeholder:text-black/35 focus-visible:border-black focus-visible:outline-none dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/35 dark:focus-visible:border-white"
                 />
                 <input
                   type="text"
@@ -338,11 +342,11 @@ export function EditorSidebar({
                   placeholder="Line 2"
                   maxLength={60}
                   onChange={(e) => onChange({ quoteLine2: e.target.value })}
-                  className="w-full rounded-md border border-[#dcdcd6] bg-[#fafaf8] px-2.5 py-2 text-[13px] text-[#18181b] placeholder:text-[#9c9ca3] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current dark:border-[#2a2d35] dark:bg-[#191b21] dark:text-[#eceef2] dark:placeholder:text-[#636773]"
+                  className="w-full border border-black/25 bg-white px-2.5 py-2 text-[13px] text-black placeholder:text-black/35 focus-visible:border-black focus-visible:outline-none dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/35 dark:focus-visible:border-white"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-2 gap-px border border-black/20 bg-black/20 dark:border-white/20 dark:bg-white/20">
                 {QUOTE_FONTS.map((f) => {
                   const active = config.quoteFont === f.id;
                   return (
@@ -351,10 +355,10 @@ export function EditorSidebar({
                       type="button"
                       onClick={() => onChange({ quoteFont: f.id as QuoteFont })}
                       style={{ fontFamily: f.stack }}
-                      className={`truncate rounded-md border px-2.5 py-2 text-[12px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${
+                      className={`truncate px-2.5 py-2 text-[12px] transition-colors focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:focus-visible:outline-white ${
                         active
-                          ? 'border-[#18181b] bg-[#18181b] text-white dark:border-[#f4f4f5] dark:bg-[#f4f4f5] dark:text-[#111214]'
-                          : 'border-[#e2e2dc] text-[#3f3f46] hover:border-[#c8c8c0] dark:border-[#262932] dark:text-[#b4b8c2] dark:hover:border-[#393d49]'
+                          ? 'bg-black text-white dark:bg-white dark:text-black'
+                          : 'bg-white text-black/75 hover:bg-black/[0.04] hover:text-black dark:bg-black dark:text-white/75 dark:hover:bg-white/[0.06] dark:hover:text-white'
                       }`}
                     >
                       {f.label}
@@ -386,10 +390,10 @@ export function EditorSidebar({
               />
 
               <div className="space-y-1.5">
-                <span className="block text-[12px] text-[#52525b] dark:text-[#a1a1aa]">
+                <span className="block text-[12px] text-black/65 dark:text-white/65">
                   Position
                 </span>
-                <div className="grid grid-cols-3 gap-1">
+                <div className="grid grid-cols-3 gap-px border border-black/20 bg-black/20 dark:border-white/20 dark:bg-white/20">
                   {QUOTE_POSITIONS.map((pos) => {
                     const active = config.quotePosition === pos.value;
                     return (
@@ -403,10 +407,10 @@ export function EditorSidebar({
                             quoteOffsetY: 0,
                           })
                         }
-                        className={`whitespace-nowrap rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${
+                        className={`whitespace-nowrap px-2 py-2 text-[11px] font-medium transition-colors focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:focus-visible:outline-white ${
                           active
-                            ? 'border-[#18181b] bg-[#18181b] text-white dark:border-[#f4f4f5] dark:bg-[#f4f4f5] dark:text-[#111214]'
-                            : 'border-[#e2e2dc] text-[#52525b] hover:border-[#c8c8c0] dark:border-[#262932] dark:text-[#a1a1aa] dark:hover:border-[#393d49]'
+                            ? 'bg-black text-white dark:bg-white dark:text-black'
+                            : 'bg-white text-black/65 hover:bg-black/[0.04] hover:text-black dark:bg-black dark:text-white/65 dark:hover:bg-white/[0.06] dark:hover:text-white'
                         }`}
                       >
                         {pos.label}
@@ -416,7 +420,7 @@ export function EditorSidebar({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="grid grid-cols-2 gap-4 pt-1">
                 <SliderRow
                   label="Offset X"
                   value={config.quoteOffsetX}
@@ -446,6 +450,7 @@ export function EditorSidebar({
           action={
             <Toggle
               label=""
+              ariaLabel="Toggle edge label"
               checked={config.edgeLabelEnabled}
               onChange={(edgeLabelEnabled) => onChange({ edgeLabelEnabled })}
             />
@@ -458,7 +463,7 @@ export function EditorSidebar({
               placeholder="Vertical edge label"
               maxLength={40}
               onChange={(e) => onChange({ edgeLabelText: e.target.value })}
-              className="w-full rounded-md border border-[#dcdcd6] bg-[#fafaf8] px-2.5 py-2 font-mono text-[12px] text-[#18181b] placeholder:text-[#9c9ca3] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current dark:border-[#2a2d35] dark:bg-[#191b21] dark:text-[#eceef2] dark:placeholder:text-[#636773]"
+              className="w-full border border-black/25 bg-white px-2.5 py-2 font-mono text-[12px] text-black placeholder:text-black/35 focus-visible:border-black focus-visible:outline-none dark:border-white/25 dark:bg-black dark:text-white dark:placeholder:text-white/35 dark:focus-visible:border-white"
             />
           )}
         </Section>
@@ -486,23 +491,23 @@ export function EditorSidebar({
         </Section>
       </div>
 
-      {/* Pinned action footer */}
-      <div className="shrink-0 space-y-2.5 border-t border-[#e2e2de] bg-[#ffffff] px-5 py-4 dark:border-[#202228] dark:bg-[#131418]">
-        <div className="grid grid-cols-2 gap-2">
+      {/* Pinned razor-sharp action footer */}
+      <div className="shrink-0 space-y-2 border-t border-black/15 bg-white px-5 py-4 dark:border-white/15 dark:bg-black">
+        <div className="grid grid-cols-2 gap-px border border-black/25 bg-black/25 dark:border-white/25 dark:bg-white/25">
           <button
             type="button"
             onClick={onRandomise}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#dcdcd6] bg-transparent px-3 py-2 text-[12px] font-medium text-[#18181b] transition-colors hover:bg-black/[0.04] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current dark:border-[#2a2d35] dark:text-[#e4e4e7] dark:hover:bg-white/[0.05]"
+            className="inline-flex h-9 items-center justify-center gap-1.5 bg-white px-3 text-[11px] font-medium uppercase tracking-[0.05em] text-black transition-colors hover:bg-black hover:text-white focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:bg-black dark:text-white dark:hover:bg-white dark:hover:text-black dark:focus-visible:outline-white"
           >
-            <Shuffle className="h-3.5 w-3.5" />
+            <Shuffle className="h-3.5 w-3.5" strokeWidth={1.75} />
             Randomise
           </button>
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#dcdcd6] bg-transparent px-3 py-2 text-[12px] font-medium text-[#18181b] transition-colors hover:bg-black/[0.04] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current dark:border-[#2a2d35] dark:text-[#e4e4e7] dark:hover:bg-white/[0.05]"
+            className="inline-flex h-9 items-center justify-center gap-1.5 bg-white px-3 text-[11px] font-medium uppercase tracking-[0.05em] text-black transition-colors hover:bg-black hover:text-white focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:bg-black dark:text-white dark:hover:bg-white dark:hover:text-black dark:focus-visible:outline-white"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
             Reset
           </button>
         </div>
@@ -512,15 +517,15 @@ export function EditorSidebar({
             type="button"
             onClick={onExportPng}
             disabled={isExporting}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-[#18181b] px-4 py-2.5 text-[13px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current dark:bg-[#f4f4f5] dark:text-[#111214]"
+            className="inline-flex h-10 items-center justify-center gap-2 border border-black bg-black px-4 text-[12px] font-medium uppercase tracking-[0.05em] text-white transition-colors hover:bg-white hover:text-black disabled:opacity-50 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-black dark:border-white dark:bg-white dark:text-black dark:hover:bg-black dark:hover:text-white dark:focus-visible:outline-white"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
             {isExporting ? 'Exporting…' : 'Download PNG'}
           </button>
           <button
             type="button"
             onClick={onExportSvg}
-            className="inline-flex items-center justify-center rounded-md border border-[#dcdcd6] bg-transparent px-3.5 py-2.5 text-[13px] font-medium text-[#18181b] transition-colors hover:bg-black/[0.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current dark:border-[#2a2d35] dark:text-[#eceef2] dark:hover:bg-white/[0.05]"
+            className="inline-flex h-10 items-center justify-center border border-black/30 bg-white px-4 text-[12px] font-medium uppercase tracking-[0.05em] text-black transition-colors hover:border-black hover:bg-black hover:text-white focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-black dark:border-white/30 dark:bg-black dark:text-white dark:hover:border-white dark:hover:bg-white dark:hover:text-black dark:focus-visible:outline-white"
           >
             SVG
           </button>

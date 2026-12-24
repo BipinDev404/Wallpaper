@@ -8,9 +8,9 @@ interface SectionProps {
 
 export function Section({ title, action, children }: SectionProps) {
   return (
-    <section className="border-b border-[#e5e5e0] py-5 first:pt-4 last:border-b-0 dark:border-[#202228]">
+    <section className="border-b border-black/12 py-5 first:pt-4 last:border-b-0 dark:border-white/12">
       <div className="mb-3.5 flex items-center justify-between gap-2">
-        <h3 className="text-[12px] font-medium tracking-[0.01em] text-[#18181b] dark:text-[#eceef2]">
+        <h3 className="text-[11px] font-medium tracking-[0.06em] uppercase text-black dark:text-white">
           {title}
         </h3>
         {action}
@@ -24,26 +24,32 @@ interface ToggleProps {
   label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
+  ariaLabel?: string;
 }
 
-export function Toggle({ label, checked, onChange }: ToggleProps) {
+export function Toggle({ label, checked, onChange, ariaLabel }: ToggleProps) {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-3 py-0.5 select-none">
-      <span className="text-[13px] text-[#52525b] dark:text-[#a1a1aa]">{label}</span>
+      {label ? (
+        <span className="text-[12px] text-black/65 dark:text-white/65">{label}</span>
+      ) : null}
       <button
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-label={ariaLabel ?? (label || 'Toggle')}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${
+        className={`relative inline-flex h-[18px] w-[34px] shrink-0 items-center border transition-colors duration-120 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-black dark:focus-visible:outline-white ${
           checked
-            ? 'bg-[#18181b] dark:bg-[#f4f4f5]'
-            : 'bg-[#d4d4ce] dark:bg-[#2c2f37]'
+            ? 'border-black bg-black dark:border-white dark:bg-white'
+            : 'border-black/30 bg-white dark:border-white/30 dark:bg-black'
         }`}
       >
         <span
-          className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform duration-150 dark:bg-[#141518] ${
-            checked ? 'translate-x-[18px]' : 'translate-x-[3px]'
+          className={`inline-block h-[12px] w-[12px] transition-transform duration-120 ${
+            checked
+              ? 'translate-x-[18px] bg-white dark:bg-black'
+              : 'translate-x-[2px] bg-black dark:bg-white'
           }`}
         />
       </button>
@@ -70,23 +76,33 @@ export function SliderRow({
   displayValue,
   onChange,
 }: SliderRowProps) {
+  const pct = Math.max(0, Math.min(100, ((value - min) / Math.max(0.0001, max - min)) * 100));
+
   return (
-    <div className="space-y-1">
+    <div className="space-y-0.5">
       <div className="flex items-center justify-between text-[12px]">
-        <span className="text-[#52525b] dark:text-[#a1a1aa]">{label}</span>
-        <span className="font-mono tabular-nums text-[11px] text-[#18181b] dark:text-[#d4d4d8]">
+        <span className="text-black/65 dark:text-white/65">{label}</span>
+        <span className="font-mono tabular-nums text-[11px] text-black dark:text-white">
           {displayValue ?? value}
         </span>
       </div>
-      <input
-        type="range"
-        className="draft-slider"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-      />
+      <div className="relative flex items-center">
+        {/* Sharp active fill bar aligned exactly along the hairline track */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-black dark:bg-white"
+          style={{ width: `${pct}%` }}
+        />
+        <input
+          type="range"
+          className="draft-slider relative z-10"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(parseFloat(e.target.value))}
+        />
+      </div>
     </div>
   );
 }
@@ -100,8 +116,8 @@ interface ColorRowProps {
 export function ColorRow({ label, value, onChange }: ColorRowProps) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-[12px] text-[#52525b] dark:text-[#a1a1aa]">{label}</span>
-      <div className="flex items-center gap-2">
+      <span className="text-[12px] text-black/65 dark:text-white/65">{label}</span>
+      <div className="flex items-center gap-0">
         <input
           type="text"
           value={value}
@@ -112,9 +128,9 @@ export function ColorRow({ label, value, onChange }: ColorRowProps) {
             }
           }}
           aria-label={`${label} hex value`}
-          className="w-[74px] rounded-md border border-[#dcdcd6] bg-[#fafaf8] px-2 py-1 font-mono text-[11px] text-[#18181b] uppercase focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current dark:border-[#2a2d35] dark:bg-[#191b21] dark:text-[#eceef2]"
+          className="h-7 w-[76px] border border-r-0 border-black/25 bg-white px-2 font-mono text-[11px] uppercase text-black focus-visible:z-10 focus-visible:border-black focus-visible:outline-none dark:border-white/25 dark:bg-black dark:text-white dark:focus-visible:border-white"
         />
-        <label className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-[#d4d4ce] dark:border-[#32353f]">
+        <label className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden border border-black/25 dark:border-white/25">
           <span
             className="h-full w-full"
             style={{ backgroundColor: value }}
@@ -159,7 +175,7 @@ export function SegmentedControl<T extends string>({
 
   return (
     <div
-      className={`${gridClass} gap-1 rounded-lg bg-[#eaeae5] p-1 dark:bg-[#191b21]`}
+      className={`${gridClass} gap-px border border-black/20 bg-black/20 dark:border-white/20 dark:bg-white/20`}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -168,10 +184,10 @@ export function SegmentedControl<T extends string>({
             key={opt.value}
             type="button"
             onClick={() => onChange(opt.value)}
-            className={`flex-1 whitespace-nowrap rounded-md px-2 py-1.5 text-[12px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current ${
+            className={`flex-1 whitespace-nowrap px-2 py-2 text-[11px] font-medium tracking-[0.02em] transition-colors duration-120 focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:focus-visible:outline-white ${
               active
-                ? 'bg-white text-[#18181b] shadow-xs dark:bg-[#272a33] dark:text-[#f4f4f5]'
-                : 'text-[#62626b] hover:text-[#18181b] dark:text-[#8f94a0] dark:hover:text-[#e4e4e7]'
+                ? 'bg-black text-white dark:bg-white dark:text-black'
+                : 'bg-white text-black/65 hover:bg-black/[0.04] hover:text-black dark:bg-black dark:text-white/65 dark:hover:bg-white/[0.06] dark:hover:text-white'
             }`}
           >
             {opt.label}

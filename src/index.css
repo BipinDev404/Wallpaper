@@ -10,11 +10,29 @@
   html,
   body {
     font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  html.dark,
+  html.dark body {
+    background-color: #000000;
+    color: #ffffff;
   }
 
   button,
   [role="button"] {
     cursor: pointer;
+  }
+
+  ::selection {
+    background-color: #000000;
+    color: #ffffff;
+  }
+
+  .dark ::selection {
+    background-color: #ffffff;
+    color: #000000;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -27,80 +45,83 @@
   }
 }
 
-/* Custom hairline range input styling for precision drafting controls */
+/* Razor-sharp precision hairline range sliders */
 input[type="range"].draft-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 20px;
+  height: 22px;
   background: transparent;
   cursor: pointer;
 }
 
 input[type="range"].draft-slider:focus-visible {
-  outline: 2px solid currentColor;
+  outline: 1px solid #000000;
   outline-offset: 2px;
-  border-radius: 2px;
+}
+
+.dark input[type="range"].draft-slider:focus-visible {
+  outline: 1px solid #ffffff;
 }
 
 input[type="range"].draft-slider::-webkit-slider-runnable-track {
   height: 1px;
-  background: #c8c8c3;
+  background: #bdbdbd;
 }
 
 .dark input[type="range"].draft-slider::-webkit-slider-runnable-track {
-  background: #363942;
+  background: #3d3d3d;
 }
 
 input[type="range"].draft-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 12px;
-  height: 12px;
-  margin-top: -5.5px;
-  border-radius: 9999px;
-  background: #18181b;
-  border: 1.5px solid #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  width: 8px;
+  height: 16px;
+  margin-top: -7.5px;
+  border-radius: 0;
+  background: #000000;
+  border: 1px solid #000000;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease;
 }
 
 .dark input[type="range"].draft-slider::-webkit-slider-thumb {
-  background: #f4f4f5;
-  border: 1.5px solid #141518;
+  background: #ffffff;
+  border: 1px solid #ffffff;
 }
 
-input[type="range"].draft-slider:hover::-webkit-slider-thumb {
-  transform: scale(1.18);
+input[type="range"].draft-slider:hover::-webkit-slider-thumb,
+input[type="range"].draft-slider:active::-webkit-slider-thumb {
+  transform: scaleY(1.18);
 }
 
 input[type="range"].draft-slider::-moz-range-track {
   height: 1px;
-  background: #c8c8c3;
+  background: #bdbdbd;
+  border: none;
 }
 
 .dark input[type="range"].draft-slider::-moz-range-track {
-  background: #363942;
+  background: #3d3d3d;
 }
 
 input[type="range"].draft-slider::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  border-radius: 9999px;
-  background: #18181b;
-  border: 1.5px solid #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  width: 8px;
+  height: 16px;
+  border-radius: 0;
+  background: #000000;
+  border: 1px solid #000000;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dark input[type="range"].draft-slider::-moz-range-thumb {
-  background: #f4f4f5;
-  border: 1.5px solid #141518;
+  background: #ffffff;
+  border: 1px solid #ffffff;
 }
 
-/* Subtle custom scrollbars for editor sidebar */
+/* Sharp monochrome scrollbars */
 .subtle-scroll::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
 }
 
 .subtle-scroll::-webkit-scrollbar-track {
@@ -108,26 +129,24 @@ input[type="range"].draft-slider::-moz-range-thumb {
 }
 
 .subtle-scroll::-webkit-scrollbar-thumb {
-  background: rgba(120, 120, 128, 0.25);
-  border-radius: 3px;
+  background: #c8c8c8;
+  border-radius: 0;
+}
+
+.dark .subtle-scroll::-webkit-scrollbar-thumb {
+  background: #2f2f2f;
 }
 
 .subtle-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(120, 120, 128, 0.42);
+  background: #000000;
 }
 
-/* Subtle transparency checkerboard hint for swatches or crisp transitions */
-.fade-enter {
-  animation: fadeSlide 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.dark .subtle-scroll::-webkit-scrollbar-thumb:hover {
+  background: #ffffff;
 }
 
-@keyframes fadeSlide {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Strip number input spinners cleanly */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  opacity: 0.45;
 }
