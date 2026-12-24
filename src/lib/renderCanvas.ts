@@ -642,11 +642,21 @@ export function drawWallpaperToCanvas(
   ctx.restore();
 }
 
-export async function exportWallpaperPng(config: WallpaperConfig): Promise<void> {
+export async function exportWallpaperPng(
+  config: WallpaperConfig,
+  scaleFactor = 1
+): Promise<void> {
   await ensureQuoteFontLoaded(config);
+  const maxDim = 9600;
+  const safeScale = Math.min(
+    scaleFactor,
+    maxDim / Math.max(config.width, config.height)
+  );
+  const effectiveScale = Math.max(1, safeScale);
   const offscreen = document.createElement('canvas');
-  drawWallpaperToCanvas(offscreen, config, 1);
+  drawWallpaperToCanvas(offscreen, config, effectiveScale);
 
+  const suffix = effectiveScale > 1.05 ? `@${Math.round(effectiveScale)}x` : '';
   await new Promise<void>((resolve, reject) => {
     offscreen.toBlob((blob) => {
       if (!blob) {
@@ -656,7 +666,7 @@ export async function exportWallpaperPng(config: WallpaperConfig): Promise<void>
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `wallpaper-${config.width}x${config.height}.png`;
+      a.download = `wallpaper-${config.width}x${config.height}${suffix}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

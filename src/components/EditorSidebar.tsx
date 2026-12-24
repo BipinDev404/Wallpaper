@@ -27,6 +27,8 @@ import {
 interface EditorSidebarProps {
   config: WallpaperConfig;
   isExporting: boolean;
+  exportScale: 1 | 2;
+  onChangeExportScale: (scale: 1 | 2) => void;
   onChange: (patch: Partial<WallpaperConfig>) => void;
   onRandomise: () => void;
   onReset: () => void;
@@ -94,6 +96,8 @@ const QUOTE_POSITIONS: { value: QuotePosition; label: string }[] = [
 export function EditorSidebar({
   config,
   isExporting,
+  exportScale,
+  onChangeExportScale,
   onChange,
   onRandomise,
   onReset,
@@ -104,6 +108,8 @@ export function EditorSidebar({
   const showTopo = config.mode === 'topo' || config.mode === 'both';
   const showMat = config.mode === 'mat' || config.mode === 'both';
   const activeArt = isArtMode(config.mode) ? ART_ENGINES[config.mode] : null;
+  const macbookPresets = SIZE_PRESETS.filter((p) => p.category === 'MacBook');
+  const otherPresets = SIZE_PRESETS.filter((p) => p.category !== 'MacBook');
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-white dark:bg-black">
@@ -144,37 +150,82 @@ export function EditorSidebar({
 
         {/* Size */}
         <Section title="Size">
-          <div className="grid grid-cols-2 gap-px border border-black/20 bg-black/20 dark:border-white/20 dark:bg-white/20">
-            {SIZE_PRESETS.map((preset) => {
-              const active =
-                config.width === preset.width && config.height === preset.height;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() =>
-                    onChange({
-                      width: preset.width,
-                      height: preset.height,
-                      quoteOffsetX: 0,
-                      quoteOffsetY: 0,
-                    })
-                  }
-                  className={`flex items-center justify-between px-2.5 py-2 text-left transition-colors duration-120 focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:focus-visible:outline-white ${
-                    active
-                      ? 'bg-black text-white dark:bg-white dark:text-black'
-                      : 'bg-white text-black/70 hover:bg-black/[0.04] hover:text-black dark:bg-black dark:text-white/70 dark:hover:bg-white/[0.06] dark:hover:text-white'
-                  }`}
-                >
-                  <span className="text-[10px] font-medium uppercase tracking-[0.04em] opacity-65">
-                    {preset.category}
-                  </span>
-                  <span className="font-mono tabular-nums text-[10px]">
-                    {preset.width}×{preset.height}
-                  </span>
-                </button>
-              );
-            })}
+          <div className="space-y-1.5">
+            <span className="block text-[10px] font-medium uppercase tracking-[0.06em] text-black/50 dark:text-white/50">
+              MacBook
+            </span>
+            <div className="grid grid-cols-2 gap-px border border-black/20 bg-black/20 dark:border-white/20 dark:bg-white/20">
+              {macbookPresets.map((preset, idx) => {
+                const active =
+                  config.width === preset.width && config.height === preset.height;
+                const isLastOdd =
+                  idx === macbookPresets.length - 1 && macbookPresets.length % 2 === 1;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        width: preset.width,
+                        height: preset.height,
+                        quoteOffsetX: 0,
+                        quoteOffsetY: 0,
+                      })
+                    }
+                    className={`flex ${isLastOdd ? 'flex-row items-center justify-between col-span-2' : 'flex-col items-start gap-0.5'} px-2.5 py-2 text-left transition-colors duration-120 focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:focus-visible:outline-white ${
+                      active
+                        ? 'bg-black text-white dark:bg-white dark:text-black'
+                        : 'bg-white text-black/75 hover:bg-black/[0.04] hover:text-black dark:bg-black dark:text-white/75 dark:hover:bg-white/[0.06] dark:hover:text-white'
+                    }`}
+                  >
+                    <span className="text-[11px] font-medium tracking-[0.01em] whitespace-nowrap">
+                      {preset.name}
+                    </span>
+                    <span className="font-mono tabular-nums text-[10px] opacity-65 whitespace-nowrap">
+                      {preset.width}×{preset.height}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-1.5 pt-1">
+            <span className="block text-[10px] font-medium uppercase tracking-[0.06em] text-black/50 dark:text-white/50">
+              Other
+            </span>
+            <div className="grid grid-cols-2 gap-px border border-black/20 bg-black/20 dark:border-white/20 dark:bg-white/20">
+              {otherPresets.map((preset) => {
+                const active =
+                  config.width === preset.width && config.height === preset.height;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        width: preset.width,
+                        height: preset.height,
+                        quoteOffsetX: 0,
+                        quoteOffsetY: 0,
+                      })
+                    }
+                    className={`flex items-center justify-between px-2.5 py-2 text-left transition-colors duration-120 focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:focus-visible:outline-white ${
+                      active
+                        ? 'bg-black text-white dark:bg-white dark:text-black'
+                        : 'bg-white text-black/70 hover:bg-black/[0.04] hover:text-black dark:bg-black dark:text-white/70 dark:hover:bg-white/[0.06] dark:hover:text-white'
+                    }`}
+                  >
+                    <span className="text-[10px] font-medium uppercase tracking-[0.04em] opacity-65">
+                      {preset.category}
+                    </span>
+                    <span className="font-mono tabular-nums text-[10px]">
+                      {preset.width}×{preset.height}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 pt-1">
@@ -940,6 +991,31 @@ export function EditorSidebar({
           </button>
         </div>
 
+        <div className="grid grid-cols-2 gap-px border border-black/20 bg-black/20 dark:border-white/20 dark:bg-white/20">
+          <button
+            type="button"
+            onClick={() => onChangeExportScale(1)}
+            className={`py-1.5 font-mono text-[10px] uppercase tracking-[0.05em] transition-colors focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:focus-visible:outline-white ${
+              exportScale === 1
+                ? 'bg-black text-white dark:bg-white dark:text-black'
+                : 'bg-white text-black/60 hover:text-black dark:bg-black dark:text-white/60 dark:hover:text-white'
+            }`}
+          >
+            1× Native
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeExportScale(2)}
+            className={`py-1.5 font-mono text-[10px] uppercase tracking-[0.05em] transition-colors focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:focus-visible:outline-white ${
+              exportScale === 2
+                ? 'bg-black text-white dark:bg-white dark:text-black'
+                : 'bg-white text-black/60 hover:text-black dark:bg-black dark:text-white/60 dark:hover:text-white'
+            }`}
+          >
+            2× Max
+          </button>
+        </div>
+
         <div className="grid grid-cols-[1fr_auto] gap-2">
           <button
             type="button"
@@ -948,7 +1024,7 @@ export function EditorSidebar({
             className="inline-flex h-10 items-center justify-center gap-2 border border-black bg-black px-4 text-[12px] font-medium uppercase tracking-[0.05em] text-white transition-colors hover:bg-white hover:text-black disabled:opacity-50 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-black dark:border-white dark:bg-white dark:text-black dark:hover:bg-black dark:hover:text-white dark:focus-visible:outline-white"
           >
             <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
-            {isExporting ? 'Exporting…' : 'Download PNG'}
+            {isExporting ? 'Exporting…' : exportScale === 2 ? 'Download 2× PNG' : 'Download PNG'}
           </button>
           <button
             type="button"

@@ -40,11 +40,12 @@ export type TopoDash = 'solid' | 'dashed';
 
 export type TopoFrame = 'full' | 'framed';
 
-export type SizeCategory = 'Desktop' | 'Phone' | 'Tablet' | 'Custom';
+export type SizeCategory = 'MacBook' | 'Desktop' | 'Phone' | 'Tablet' | 'Custom';
 
 export interface SizePreset {
   id: string;
   label: string;
+  name?: string;
   category: Exclude<SizeCategory, 'Custom'>;
   width: number;
   height: number;
@@ -301,6 +302,13 @@ export interface WallpaperPreset {
 }
 
 export const SIZE_PRESETS: SizePreset[] = [
+  // MacBook native highest-resolution Retina panels
+  { id: 'mb-air-13', name: 'Air 13"', label: '2560 × 1664', category: 'MacBook', width: 2560, height: 1664 },
+  { id: 'mb-air-15', name: 'Air 15"', label: '2880 × 1864', category: 'MacBook', width: 2880, height: 1864 },
+  { id: 'mb-pro-14', name: 'Pro 14"', label: '3024 × 1964', category: 'MacBook', width: 3024, height: 1964 },
+  { id: 'mb-pro-16', name: 'Pro 16"', label: '3456 × 2234', category: 'MacBook', width: 3456, height: 2234 },
+  { id: 'mb-neo-13', name: 'Neo 13"', label: '2408 × 1506', category: 'MacBook', width: 2408, height: 1506 },
+  // Desktop, Phone, Tablet
   { id: 'fhd', label: '1920 × 1080', category: 'Desktop', width: 1920, height: 1080 },
   { id: 'qhd', label: '2560 × 1440', category: 'Desktop', width: 2560, height: 1440 },
   { id: 'uhd', label: '3840 × 2160', category: 'Desktop', width: 3840, height: 2160 },

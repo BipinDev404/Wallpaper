@@ -108,7 +108,6 @@ export default function App() {
         theme={theme}
         copiedLink={copiedLink}
         onNavigateHome={() => setView('home')}
-        onOpenEditor={() => setView('editor')}
         onToggleTheme={handleToggleTheme}
         onCopyLink={handleCopyLink}
       />

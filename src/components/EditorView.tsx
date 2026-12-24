@@ -22,6 +22,7 @@ export function EditorView({
 }: EditorViewProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [exportScale, setExportScale] = useState<1 | 2>(1);
   const [showClockGuide, setShowClockGuide] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
@@ -32,7 +33,7 @@ export function EditorView({
     setExportError(null);
     setIsExporting(true);
     try {
-      await exportWallpaperPng(config);
+      await exportWallpaperPng(config, exportScale);
     } catch {
       setExportError('Could not export PNG.');
     } finally {
@@ -55,7 +56,7 @@ export function EditorView({
       <main className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden bg-[#f7f7f7] p-5 dark:bg-[#050505] sm:p-8 lg:p-10">
         <div
           className="relative flex min-h-0 w-full flex-1 items-center justify-center"
-          style={{ maxHeight: 'calc(100dvh - 180px)' }}
+          style={{ maxHeight: 'calc(100dvh - 220px)' }}
         >
           <div
             className="relative overflow-hidden border border-black/20 dark:border-white/20"
@@ -126,6 +127,8 @@ export function EditorView({
         <EditorSidebar
           config={config}
           isExporting={isExporting}
+          exportScale={exportScale}
+          onChangeExportScale={setExportScale}
           onChange={onChange}
           onRandomise={onRandomise}
           onReset={onReset}
@@ -185,6 +188,8 @@ export function EditorView({
               <EditorSidebar
                 config={config}
                 isExporting={isExporting}
+                exportScale={exportScale}
+                onChangeExportScale={setExportScale}
                 onChange={onChange}
                 onRandomise={onRandomise}
                 onReset={onReset}
