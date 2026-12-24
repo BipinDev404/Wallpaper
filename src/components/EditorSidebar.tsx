@@ -1,7 +1,9 @@
 import { Dices, Download, RotateCcw, Shuffle } from 'lucide-react';
 import {
+  ART_ENGINES,
   BACKGROUND_PRESETS,
   GeometryType,
+  isArtMode,
   QUOTE_FONTS,
   QuoteFont,
   QuotePosition,
@@ -32,10 +34,20 @@ interface EditorSidebarProps {
   onExportSvg: () => void;
 }
 
-const MODE_OPTIONS: { value: WallpaperMode; label: string }[] = [
-  { value: 'mat', label: 'Cutting Mat' },
-  { value: 'topo', label: 'Topographic' },
-  { value: 'both', label: 'Both' },
+const ALL_MODES: { value: WallpaperMode; label: string }[] = [
+  { value: 'mat', label: 'Mat' },
+  { value: 'topo', label: 'Topo' },
+  { value: 'both', label: 'Survey' },
+  { value: 'ridgeline', label: 'Ridge' },
+  { value: 'flow', label: 'Flow' },
+  { value: 'mesh', label: 'Mesh' },
+  { value: 'moire', label: 'Moiré' },
+  { value: 'bauhaus', label: 'Bauhaus' },
+  { value: 'halftone', label: 'Matrix' },
+  { value: 'starchart', label: 'Stars' },
+  { value: 'soundwave', label: 'Wave' },
+  { value: 'guilloche', label: 'Rosette' },
+  { value: 'blocks', label: 'Blocks' },
 ];
 
 const TOPO_STYLE_OPTIONS: { value: TopoStyle; label: string }[] = [
@@ -91,24 +103,43 @@ export function EditorSidebar({
   const isPhone = isPhoneAspect(config.width, config.height);
   const showTopo = config.mode === 'topo' || config.mode === 'both';
   const showMat = config.mode === 'mat' || config.mode === 'both';
+  const activeArt = isArtMode(config.mode) ? ART_ENGINES[config.mode] : null;
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-white dark:bg-black">
       <div className="subtle-scroll flex-1 overflow-y-auto px-5 pb-6">
-        {/* Style Mode */}
+        {/* Style Mode Selector (All 13 modes in crisp sharp grid) */}
         <Section title="Style">
-          <SegmentedControl
-            options={MODE_OPTIONS}
-            value={config.mode}
-            onChange={(mode) => {
-              if (mode === 'topo' && config.mode === 'mat') {
-                onChange({ mode, quoteEnabled: false });
-              } else {
-                onChange({ mode });
-              }
-            }}
-            columns={3}
-          />
+          <div className="grid grid-cols-3 gap-px border border-black/20 bg-black/20 dark:border-white/20 dark:bg-white/20">
+            {ALL_MODES.map((m, idx) => {
+              const active = config.mode === m.value;
+              const isLastSolo = idx === ALL_MODES.length - 1 && ALL_MODES.length % 3 === 1;
+              return (
+                <button
+                  key={m.value}
+                  type="button"
+                  onClick={() => {
+                    if (m.value === 'mat' || m.value === 'both') {
+                      onChange({ mode: m.value });
+                    } else if (config.mode === 'mat') {
+                      onChange({ mode: m.value, quoteEnabled: false });
+                    } else {
+                      onChange({ mode: m.value });
+                    }
+                  }}
+                  className={`whitespace-nowrap px-2 py-1.5 text-[11px] font-medium tracking-[0.02em] transition-colors focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:focus-visible:outline-white ${
+                    isLastSolo ? 'col-span-3' : ''
+                  } ${
+                    active
+                      ? 'bg-black text-white dark:bg-white dark:text-black'
+                      : 'bg-white text-black/65 hover:bg-black/[0.04] hover:text-black dark:bg-black dark:text-white/65 dark:hover:bg-white/[0.06] dark:hover:text-white'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
         </Section>
 
         {/* Size */}
@@ -216,6 +247,8 @@ export function EditorSidebar({
                       bgGradientAngle: preset.gradientAngle,
                       gridColor: preset.defaultInk,
                       topoColor: preset.defaultInk,
+                      artColor: preset.defaultInk,
+                      artAccent: preset.id === 'sand' ? '#737373' : '#7a7a7a',
                       quoteColor: preset.defaultQuoteColor,
                     })
                   }
@@ -271,6 +304,155 @@ export function EditorSidebar({
             </>
           )}
         </Section>
+
+        {/* Dynamic Controls for the 10 Generative Art Engines */}
+        {activeArt && (
+          <Section
+            title={activeArt.label}
+            action={
+              <button
+                type="button"
+                onClick={() =>
+                  onChange({ artSeed: Math.floor(1 + Math.random() * 9998) })
+                }
+                className="inline-flex items-center gap-1 border border-black/25 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.04em] text-black transition-colors hover:border-black hover:bg-black hover:text-white dark:border-white/25 dark:text-white dark:hover:border-white dark:hover:bg-white dark:hover:text-black"
+                aria-label="New seed"
+              >
+                <Dices className="h-3 w-3" strokeWidth={1.75} />
+                Seed
+              </button>
+            }
+          >
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[12px] text-black/65 dark:text-white/65">
+                Pattern seed
+              </span>
+              <input
+                type="number"
+                min={1}
+                max={99999}
+                value={config.artSeed}
+                onChange={(e) => {
+                  const v = parseInt(e.target.value, 10);
+                  if (!Number.isNaN(v)) onChange({ artSeed: clamp(v, 1, 99999) });
+                }}
+                aria-label="Pattern seed"
+                className="w-[88px] border border-black/25 bg-white px-2 py-1 font-mono tabular-nums text-[11px] text-black focus-visible:border-black focus-visible:outline-none dark:border-white/25 dark:bg-black dark:text-white dark:focus-visible:border-white"
+              />
+            </div>
+
+            <SegmentedControl
+              options={[
+                { value: '0', label: activeArt.variants[0] },
+                { value: '1', label: activeArt.variants[1] },
+                { value: '2', label: activeArt.variants[2] },
+              ]}
+              value={String(config.artVariant)}
+              onChange={(v) => onChange({ artVariant: Number(v) })}
+              columns={3}
+            />
+
+            <SliderRow
+              label={activeArt.densityLabel}
+              value={config.artDensity}
+              min={10}
+              max={100}
+              step={1}
+              displayValue={`${config.artDensity}`}
+              onChange={(artDensity) => onChange({ artDensity })}
+            />
+
+            <SliderRow
+              label={activeArt.scaleLabel}
+              value={config.artScale}
+              min={0.4}
+              max={2.4}
+              step={0.05}
+              displayValue={config.artScale.toFixed(2)}
+              onChange={(artScale) => onChange({ artScale })}
+            />
+
+            <SliderRow
+              label={activeArt.detailLabel}
+              value={config.artDetail}
+              min={0}
+              max={100}
+              step={1}
+              displayValue={`${config.artDetail}%`}
+              onChange={(artDetail) => onChange({ artDetail })}
+            />
+
+            <SliderRow
+              label={activeArt.spacingLabel}
+              value={config.artSpacing}
+              min={0}
+              max={100}
+              step={1}
+              displayValue={`${config.artSpacing}%`}
+              onChange={(artSpacing) => onChange({ artSpacing })}
+            />
+
+            <SliderRow
+              label={activeArt.secondaryLabel}
+              value={config.artSecondary}
+              min={0}
+              max={100}
+              step={1}
+              displayValue={`${config.artSecondary}%`}
+              onChange={(artSecondary) => onChange({ artSecondary })}
+            />
+
+            <SliderRow
+              label="Line weight"
+              value={config.artLineWidth}
+              min={0.5}
+              max={4}
+              step={0.1}
+              displayValue={`${config.artLineWidth.toFixed(1)}px`}
+              onChange={(artLineWidth) => onChange({ artLineWidth })}
+            />
+
+            <SliderRow
+              label="Opacity"
+              value={Math.round(config.artOpacity * 100)}
+              min={10}
+              max={100}
+              step={1}
+              displayValue={`${Math.round(config.artOpacity * 100)}%`}
+              onChange={(v) => onChange({ artOpacity: v / 100 })}
+            />
+
+            <ColorRow
+              label="Primary color"
+              value={config.artColor}
+              onChange={(artColor) => onChange({ artColor })}
+            />
+
+            {activeArt.usesAccent && (
+              <ColorRow
+                label="Secondary color"
+                value={config.artAccent}
+                onChange={(artAccent) => onChange({ artAccent })}
+              />
+            )}
+
+            <Toggle
+              label={activeArt.toggleLabel}
+              checked={config.artToggle}
+              onChange={(artToggle) => onChange({ artToggle })}
+            />
+
+            <SegmentedControl
+              options={[
+                { value: 'full', label: 'Full bleed' },
+                { value: 'framed', label: 'Framed' },
+              ]}
+              value={config.artFramed ? 'framed' : 'full'}
+              onChange={(v) => onChange({ artFramed: v === 'framed' })}
+              columns={2}
+            />
+          </Section>
+        )}
 
         {/* Topographic Contour Controls */}
         {showTopo && (

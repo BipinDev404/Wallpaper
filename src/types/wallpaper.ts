@@ -20,7 +20,19 @@ export type QuotePosition =
   | 'top-left'
   | 'custom';
 
-export type WallpaperMode = 'mat' | 'topo' | 'both';
+export type ArtMode =
+  | 'ridgeline'
+  | 'flow'
+  | 'mesh'
+  | 'moire'
+  | 'bauhaus'
+  | 'halftone'
+  | 'starchart'
+  | 'soundwave'
+  | 'guilloche'
+  | 'blocks';
+
+export type WallpaperMode = 'mat' | 'topo' | 'both' | ArtMode;
 
 export type TopoStyle = 'lines' | 'filled' | 'both';
 
@@ -48,6 +60,153 @@ export interface BackgroundPreset {
   defaultInk: string;
   defaultQuoteColor: string;
 }
+
+export interface ArtEngineMeta {
+  id: ArtMode;
+  label: string;
+  shortLabel: string;
+  variants: [string, string, string];
+  densityLabel: string;
+  scaleLabel: string;
+  detailLabel: string;
+  spacingLabel: string;
+  secondaryLabel: string;
+  toggleLabel: string;
+  usesAccent: boolean;
+}
+
+export const ART_ENGINES: Record<ArtMode, ArtEngineMeta> = {
+  ridgeline: {
+    id: 'ridgeline',
+    label: 'Ridgeline',
+    shortLabel: 'Ridge',
+    variants: ['Masked', 'Wire', 'Gradient'],
+    densityLabel: 'Wave rows',
+    scaleLabel: 'Frequency',
+    detailLabel: 'Peak height',
+    spacingLabel: 'Center focus',
+    secondaryLabel: 'Smoothing',
+    toggleLabel: 'Fill peaks',
+    usesAccent: true,
+  },
+  flow: {
+    id: 'flow',
+    label: 'Flow Field',
+    shortLabel: 'Flow',
+    variants: ['Silk', 'Dashed', 'Curl'],
+    densityLabel: 'Streams',
+    scaleLabel: 'Field scale',
+    detailLabel: 'Turbulence',
+    spacingLabel: 'Trail length',
+    secondaryLabel: 'Edge taper',
+    toggleLabel: 'Show nodes',
+    usesAccent: true,
+  },
+  mesh: {
+    id: 'mesh',
+    label: 'Mesh',
+    shortLabel: 'Mesh',
+    variants: ['Delaunay', 'Voronoi', 'Shaded'],
+    densityLabel: 'Points',
+    scaleLabel: 'Cell zoom',
+    detailLabel: 'Jitter',
+    spacingLabel: 'Cell gap',
+    secondaryLabel: 'Shade depth',
+    toggleLabel: 'Show vertices',
+    usesAccent: true,
+  },
+  moire: {
+    id: 'moire',
+    label: 'Moiré',
+    shortLabel: 'Moiré',
+    variants: ['Dual Rings', 'Line Grid', 'Triple'],
+    densityLabel: 'Ring count',
+    scaleLabel: 'Radius scale',
+    detailLabel: 'Offset / Angle',
+    spacingLabel: 'Spread',
+    secondaryLabel: 'Core shift',
+    toggleLabel: 'Alternate weight',
+    usesAccent: true,
+  },
+  bauhaus: {
+    id: 'bauhaus',
+    label: 'Bauhaus',
+    shortLabel: 'Bauhaus',
+    variants: ['Modular', 'Mono', 'Outline'],
+    densityLabel: 'Grid cols',
+    scaleLabel: 'Fill ratio',
+    detailLabel: 'Arc chance',
+    spacingLabel: 'Cell gutter',
+    secondaryLabel: 'Split shapes',
+    toggleLabel: 'Show grid lines',
+    usesAccent: true,
+  },
+  halftone: {
+    id: 'halftone',
+    label: 'Halftone',
+    shortLabel: 'Matrix',
+    variants: ['Dots', 'Crosses', 'Dashes'],
+    densityLabel: 'Columns',
+    scaleLabel: 'Field scale',
+    detailLabel: 'Contrast',
+    spacingLabel: 'Angle / Warp',
+    secondaryLabel: 'Min mark size',
+    toggleLabel: 'Radial focus',
+    usesAccent: true,
+  },
+  starchart: {
+    id: 'starchart',
+    label: 'Star Chart',
+    shortLabel: 'Stars',
+    variants: ['Polar', 'Hemisphere', 'Deep Field'],
+    densityLabel: 'Star count',
+    scaleLabel: 'Chart radius',
+    detailLabel: 'Links',
+    spacingLabel: 'Tick density',
+    secondaryLabel: 'Grid lines',
+    toggleLabel: 'Degree labels',
+    usesAccent: true,
+  },
+  soundwave: {
+    id: 'soundwave',
+    label: 'Soundwave',
+    shortLabel: 'Wave',
+    variants: ['Vertical', 'Radial', 'Mirror'],
+    densityLabel: 'Bar count',
+    scaleLabel: 'Harmonics',
+    detailLabel: 'Amplitude',
+    spacingLabel: 'Bar gap',
+    secondaryLabel: 'Inner radius',
+    toggleLabel: 'Baseline axis',
+    usesAccent: true,
+  },
+  guilloche: {
+    id: 'guilloche',
+    label: 'Guilloché',
+    shortLabel: 'Rosette',
+    variants: ['Rosette', 'Ribbon', 'Double'],
+    densityLabel: 'Loops',
+    scaleLabel: 'Radius scale',
+    detailLabel: 'Petal ratio',
+    spacingLabel: 'Phase drift',
+    secondaryLabel: 'Inner lobe',
+    toggleLabel: 'Outer border',
+    usesAccent: true,
+  },
+  blocks: {
+    id: 'blocks',
+    label: 'Isometric',
+    shortLabel: 'Blocks',
+    variants: ['Monoliths', 'Stepped', 'Skyline'],
+    densityLabel: 'Density',
+    scaleLabel: 'Block size',
+    detailLabel: 'Elevation',
+    spacingLabel: 'Block gap',
+    secondaryLabel: 'Contrast',
+    toggleLabel: 'Wire outlines',
+    usesAccent: true,
+  },
+};
 
 export interface WallpaperConfig {
   // Primary style mode
@@ -96,6 +255,21 @@ export interface WallpaperConfig {
   topoEdgeFade: number; // 0..1 radial edge fade strength
   topoSmoothness: number; // 40..120 grid density for contour sampling
 
+  // Unified customizable parameters for the 10 procedural art engines
+  artSeed: number;
+  artColor: string;
+  artAccent: string;
+  artOpacity: number; // 0.05..1
+  artLineWidth: number; // 0.5..4 px at 1920x1080 scale
+  artDensity: number; // 10..100
+  artScale: number; // 0.3..3.0
+  artDetail: number; // 0..100
+  artVariant: number; // 0 | 1 | 2
+  artSpacing: number; // 0..100
+  artSecondary: number; // 0..100
+  artFramed: boolean;
+  artToggle: boolean;
+
   // Quote
   quoteEnabled: boolean;
   quoteLine1: string;
@@ -117,10 +291,12 @@ export interface WallpaperConfig {
   vignetteStrength: number; // 0..1
 }
 
+export type PresetCategory = 'mat' | 'topo' | 'generative';
+
 export interface WallpaperPreset {
   id: string;
   name: string;
-  category: 'mat' | 'topo';
+  category: PresetCategory;
   config: WallpaperConfig;
 }
 
@@ -236,6 +412,19 @@ export const DEFAULT_CONFIG: WallpaperConfig = {
   topoFrame: 'full',
   topoEdgeFade: 0,
   topoSmoothness: 88,
+  artSeed: 4096,
+  artColor: '#ffffff',
+  artAccent: '#737373',
+  artOpacity: 0.85,
+  artLineWidth: 1.25,
+  artDensity: 55,
+  artScale: 1.0,
+  artDetail: 58,
+  artVariant: 0,
+  artSpacing: 45,
+  artSecondary: 50,
+  artFramed: false,
+  artToggle: false,
   quoteEnabled: true,
   quoteLine1: 'Measure twice.',
   quoteLine2: 'Build what lasts.',
@@ -251,3 +440,7 @@ export const DEFAULT_CONFIG: WallpaperConfig = {
   grainStrength: 0.08,
   vignetteStrength: 0.35,
 };
+
+export function isArtMode(mode: WallpaperMode): mode is ArtMode {
+  return mode in ART_ENGINES;
+}

@@ -1,9 +1,14 @@
 import { useState } from 'react';
 import { WALLPAPER_PRESETS } from '../data/presets';
-import { WallpaperConfig } from '../types/wallpaper';
+import {
+  ART_ENGINES,
+  isArtMode,
+  PresetCategory,
+  WallpaperConfig,
+} from '../types/wallpaper';
 import { WallpaperCanvas } from './WallpaperCanvas';
 
-type Filter = 'all' | 'topo' | 'mat';
+type Filter = 'all' | PresetCategory;
 
 interface GalleryViewProps {
   onSelectPreset: (config: WallpaperConfig) => void;
@@ -19,15 +24,25 @@ export function GalleryView({ onSelectPreset }: GalleryViewProps) {
 
   const filters: { value: Filter; label: string }[] = [
     { value: 'all', label: 'All' },
+    { value: 'generative', label: 'Generative' },
     { value: 'topo', label: 'Topographic' },
     { value: 'mat', label: 'Cutting Mat' },
   ];
 
+  const getTagLabel = (cfg: WallpaperConfig, cat: PresetCategory) => {
+    if (isArtMode(cfg.mode)) return ART_ENGINES[cfg.mode].shortLabel;
+    if (cat === 'topo') return cfg.mode === 'both' ? 'Survey' : 'Topo';
+    if (cfg.geometry === 'none') return 'Grid';
+    if (cfg.geometry === 'quarter-circles') return 'Arcs';
+    if (cfg.geometry === 'golden-spiral') return 'Spiral';
+    return cfg.geometry;
+  };
+
   return (
     <main className="mx-auto w-full max-w-[1440px] flex-1 bg-white px-5 py-7 dark:bg-black sm:px-7 sm:py-9 lg:px-10 lg:py-10">
       {/* Minimal sharp filter tabs */}
-      <div className="mb-7 flex items-center justify-between gap-4 border-b border-black/12 pb-4 dark:border-white/12">
-        <div className="inline-flex gap-px border border-black/25 bg-black/25 dark:border-white/25 dark:bg-white/25">
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 border-b border-black/12 pb-4 dark:border-white/12">
+        <div className="inline-flex gap-px border border-black/25 bg-black/25 dark:border-white/25 dark:bg-white/25 overflow-x-auto max-w-full">
           {filters.map((f) => {
             const active = filter === f.value;
             return (
@@ -76,17 +91,7 @@ export function GalleryView({ onSelectPreset }: GalleryViewProps) {
                 </span>
               </span>
               <span className="font-mono tabular-nums text-[10px] uppercase tracking-[0.05em] text-black/50 dark:text-white/50">
-                {preset.category === 'topo'
-                  ? preset.config.mode === 'both'
-                    ? 'Survey'
-                    : 'Topo'
-                  : preset.config.geometry === 'none'
-                    ? 'Grid'
-                    : preset.config.geometry === 'quarter-circles'
-                      ? 'Arcs'
-                      : preset.config.geometry === 'golden-spiral'
-                        ? 'Spiral'
-                        : preset.config.geometry}
+                {getTagLabel(preset.config, preset.category)}
               </span>
             </div>
           </button>

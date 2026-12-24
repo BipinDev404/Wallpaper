@@ -1,4 +1,4 @@
-import { QUOTE_FONTS, WallpaperConfig } from '../types/wallpaper';
+import { isArtMode, QUOTE_FONTS, WallpaperConfig } from '../types/wallpaper';
 import {
   computeAngleLines,
   computeGoldenSpiral,
@@ -13,6 +13,7 @@ import {
   generateTopoContours,
   traceSmoothPolylineCanvas,
 } from './topoEngine';
+import { renderArtToCanvas } from './artEngines';
 
 let cachedGrainCanvas: HTMLCanvasElement | null = null;
 
@@ -125,6 +126,15 @@ export function drawWallpaperToCanvas(
 
   const showMat = config.mode === 'mat' || config.mode === 'both';
   const showTopo = config.mode === 'topo' || config.mode === 'both';
+
+  // 1a. Unified procedural art engines (Ridgeline, Flow, Mesh, Moiré, Bauhaus, Halftone, Star Chart, Soundwave, Guilloché, Blocks)
+  if (isArtMode(config.mode) && config.artOpacity > 0) {
+    const ox = config.artFramed ? left : 0;
+    const oy = config.artFramed ? top : 0;
+    const aw = config.artFramed ? gridW : width;
+    const ah = config.artFramed ? gridH : height;
+    renderArtToCanvas(ctx, config.mode, config, ox, oy, aw, ah, scale);
+  }
 
   // 1b. Procedural topographic contour lines / isobands
   if (showTopo && config.topoOpacity > 0) {

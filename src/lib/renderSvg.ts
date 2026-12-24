@@ -1,4 +1,4 @@
-import { WallpaperConfig } from '../types/wallpaper';
+import { isArtMode, WallpaperConfig } from '../types/wallpaper';
 import {
   computeAngleLines,
   computeGoldenSpiral,
@@ -12,6 +12,7 @@ import {
 } from './wallpaperMath';
 import { getFontStack } from './renderCanvas';
 import { generateTopoContours, polyToSvgPath } from './topoEngine';
+import { renderArtToSvg } from './artEngines';
 
 function arcPathSvg(
   cx: number,
@@ -77,6 +78,15 @@ export function generateWallpaperSvg(config: WallpaperConfig): string {
 
   const showMat = config.mode === 'mat' || config.mode === 'both';
   const showTopo = config.mode === 'topo' || config.mode === 'both';
+
+  // Procedural art engines (vector SVG output)
+  if (isArtMode(config.mode) && config.artOpacity > 0) {
+    const ox = config.artFramed ? left : 0;
+    const oy = config.artFramed ? top : 0;
+    const aw = config.artFramed ? gridW : width;
+    const ah = config.artFramed ? gridH : height;
+    body.push(renderArtToSvg(config.mode, config, ox, oy, aw, ah, scale));
+  }
 
   // Topographic contours (smooth Bézier vector SVG paths + optional filled isobands)
   if (showTopo && config.topoOpacity > 0) {
