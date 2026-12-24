@@ -9,6 +9,10 @@ import {
   hexLuminance,
   hexToRgba,
 } from './wallpaperMath';
+import {
+  generateTopoContours,
+  traceSmoothPolylineCanvas,
+} from './topoEngine';
 
 let cachedGrainCanvas: HTMLCanvasElement | null = null;
 
@@ -119,9 +123,126 @@ export function drawWallpaperToCanvas(
     ctx.fillRect(0, 0, width, height);
   }
 
+  const showMat = config.mode === 'mat' || config.mode === 'both';
+  const showTopo = config.mode === 'topo' || config.mode === 'both';
+
+  // 1b. Procedural topographic contour lines / isobands
+  if (showTopo && config.topoOpacity > 0) {
+    const framed = config.topoFrame === 'framed';
+    const ox = framed ? left : 0;
+    const oy = framed ? top : 0;
+    const tw = framed ? gridW : width;
+    const th = framed ? gridH : height;
+    const includeFill = config.topoStyle === 'filled' || config.topoStyle === 'both';
+    const drawLines = config.topoStyle === 'lines' || config.topoStyle === 'both';
+
+    const topo = generateTopoContours({
+      seed: config.topoSeed,
+      levels: config.topoLevels,
+      scale: config.topoScale,
+      octaves: config.topoOctaves,
+      warp: config.topoWarp,
+      smoothness: config.topoSmoothness,
+      aspect: tw / Math.max(1, th),
+      includeFill,
+    });
+
+    ctx.save();
+    if (framed) {
+      ctx.beginPath();
+      ctx.rect(ox, oy, tw, th);
+      ctx.clip();
+    }
+
+    const totalLevels = Math.max(1, topo.levels.length);
+
+    // Optional filled elevation terraces
+    if (includeFill) {
+      for (const lvl of topo.levels) {
+        if (lvl.fillPolys.length === 0) continue;
+        const elev = lvl.levelIndex / Math.max(1, totalLevels - 1);
+        const alpha =
+          config.topoOpacity * (0.04 + elev * 0.16 * (0.4 + 0.6 * config.topoElevationShading));
+        const fillCol = hexToRgba(config.topoColor, alpha);
+        ctx.beginPath();
+        for (const poly of lvl.fillPolys) {
+          ctx.moveTo(ox + poly[0].x * tw, oy + poly[0].y * th);
+          for (let p = 1; p < poly.length; p++) {
+            ctx.lineTo(ox + poly[p].x * tw, oy + poly[p].y * th);
+          }
+          ctx.closePath();
+        }
+        ctx.fillStyle = fillCol;
+        ctx.fill();
+      }
+    }
+
+    // Smooth contour strokes with optional major index emphasis & elevation shading
+    if (drawLines) {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const baseLw = Math.max(0.5, config.topoLineWidth * scale);
+      const dashPat = [Math.max(4, 7 * scale), Math.max(3, 6 * scale)];
+
+      for (const lvl of topo.levels) {
+        if (lvl.polylines.length === 0) continue;
+        const isIndex =
+          config.topoIndexEvery > 0 && (lvl.levelIndex + 1) % config.topoIndexEvery === 0;
+        const elev = lvl.levelIndex / Math.max(1, totalLevels - 1);
+        const shadeFactor =
+          1 - config.topoElevationShading + config.topoElevationShading * (0.42 + 0.58 * elev);
+
+        const alpha = Math.min(
+          1,
+          config.topoOpacity * shadeFactor * (isIndex ? 1.0 : config.topoIndexEvery > 0 ? 0.58 : 0.85)
+        );
+
+        ctx.save();
+        ctx.strokeStyle = hexToRgba(config.topoColor, alpha);
+        ctx.lineWidth = isIndex ? baseLw * config.topoIndexMultiplier : baseLw;
+        if (config.topoDash === 'dashed' && !isIndex) {
+          ctx.setLineDash(dashPat);
+        }
+        ctx.beginPath();
+        for (const poly of lvl.polylines) {
+          traceSmoothPolylineCanvas(ctx, poly, ox, oy, tw, th);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Soft radial edge fade over contours
+    if (config.topoEdgeFade > 0) {
+      const fadeGrad = ctx.createRadialGradient(
+        ox + tw * 0.5,
+        oy + th * 0.5,
+        Math.min(tw, th) * (0.45 - 0.25 * config.topoEdgeFade),
+        ox + tw * 0.5,
+        oy + th * 0.5,
+        Math.max(tw, th) * 0.65
+      );
+      fadeGrad.addColorStop(0, hexToRgba(config.bgColor, 0));
+      fadeGrad.addColorStop(1, hexToRgba(config.bgColor, Math.min(1, config.topoEdgeFade * 0.96)));
+      ctx.fillStyle = fadeGrad;
+      ctx.fillRect(ox, oy, tw, th);
+    }
+
+    ctx.restore();
+
+    // Crisp frame border when in framed topo-only mode
+    if (framed && !showMat) {
+      ctx.save();
+      ctx.lineWidth = Math.max(0.75, 1.15 * scale);
+      ctx.strokeStyle = hexToRgba(config.topoColor, Math.min(1, config.topoOpacity * 0.65));
+      ctx.strokeRect(ox, oy, tw, th);
+      ctx.restore();
+    }
+  }
+
   // 2. Cutting mat grid (clipped strictly to grid bounds)
   const inkBase = config.gridColor;
-  if (config.gridEnabled && config.gridOpacity > 0) {
+  if (showMat && config.gridEnabled && config.gridOpacity > 0) {
     ctx.save();
     // Minor lines
     const minorColor = hexToRgba(inkBase, config.gridOpacity * 0.65);
@@ -165,7 +286,7 @@ export function drawWallpaperToCanvas(
     ctx.strokeStyle = hexToRgba(inkBase, Math.min(1, config.gridOpacity * 1.45));
     ctx.strokeRect(left, top, gridW, gridH);
     ctx.restore();
-  } else if (config.rulerStyle !== 'none') {
+  } else if (showMat && config.rulerStyle !== 'none') {
     // Still render a whisper-thin mat frame so rulers align to a crisp perimeter
     ctx.save();
     ctx.lineWidth = Math.max(0.75 * scale, 0.75);
@@ -175,7 +296,7 @@ export function drawWallpaperToCanvas(
   }
 
   // 3. Geometry overlay (clipped to inner grid bounds)
-  if (config.geometry !== 'none' && config.geometryOpacity > 0) {
+  if (showMat && config.geometry !== 'none' && config.geometryOpacity > 0) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(left, top, gridW, gridH);
@@ -289,7 +410,7 @@ export function drawWallpaperToCanvas(
   }
 
   // 4. Rulers on all four sides
-  if (config.rulerStyle !== 'none') {
+  if (showMat && config.rulerStyle !== 'none') {
     const rulerInk = hexToRgba(inkBase, Math.min(1, Math.max(0.45, config.gridOpacity * 2.1)));
     const rulerSubInk = hexToRgba(inkBase, Math.min(1, Math.max(0.28, config.gridOpacity * 1.35)));
     const tickThick = Math.max(0.75, 1.05 * scale);

@@ -20,6 +20,14 @@ export type QuotePosition =
   | 'top-left'
   | 'custom';
 
+export type WallpaperMode = 'mat' | 'topo' | 'both';
+
+export type TopoStyle = 'lines' | 'filled' | 'both';
+
+export type TopoDash = 'solid' | 'dashed';
+
+export type TopoFrame = 'full' | 'framed';
+
 export type SizeCategory = 'Desktop' | 'Phone' | 'Tablet' | 'Custom';
 
 export interface SizePreset {
@@ -42,6 +50,9 @@ export interface BackgroundPreset {
 }
 
 export interface WallpaperConfig {
+  // Primary style mode
+  mode: WallpaperMode;
+
   // Canvas dimensions
   width: number;
   height: number;
@@ -52,7 +63,7 @@ export interface WallpaperConfig {
   bgGradientColor: string;
   bgGradientAngle: number; // degrees, 0 = left-to-right, 135 = top-left to bottom-right
 
-  // Grid
+  // Cutting mat grid
   gridEnabled: boolean;
   gridCellSize: number; // px at 1920x1080 base scale
   gridThickness: number; // px at 1920x1080 base scale
@@ -66,6 +77,24 @@ export interface WallpaperConfig {
   // Geometry overlay
   geometry: GeometryType;
   geometryOpacity: number; // 0..1
+
+  // Topographic contours
+  topoSeed: number;
+  topoLevels: number; // 4..24 contour thresholds
+  topoScale: number; // 0.4..3.0 noise zoom
+  topoOctaves: number; // 1..5 detail octaves
+  topoWarp: number; // 0..2.0 domain warping strength
+  topoLineWidth: number; // 0.5..4.0 px at 1920x1080 base scale
+  topoIndexEvery: number; // 0 (off) or 2..6 major index contour interval
+  topoIndexMultiplier: number; // 1.2..3.5 thickness multiplier for index contours
+  topoOpacity: number; // 0..1
+  topoColor: string;
+  topoStyle: TopoStyle; // lines | filled | both
+  topoDash: TopoDash; // solid | dashed (minor lines dashed, major solid)
+  topoElevationShading: number; // 0..1 opacity/brightness ramp from valley to peak
+  topoFrame: TopoFrame; // full bleed | framed inside mat margins
+  topoEdgeFade: number; // 0..1 radial edge fade strength
+  topoSmoothness: number; // 40..120 grid density for contour sampling
 
   // Quote
   quoteEnabled: boolean;
@@ -91,6 +120,7 @@ export interface WallpaperConfig {
 export interface WallpaperPreset {
   id: string;
   name: string;
+  category: 'mat' | 'topo';
   config: WallpaperConfig;
 }
 
@@ -174,6 +204,7 @@ export const QUOTE_FONTS: { id: QuoteFont; label: string; stack: string }[] = [
 ];
 
 export const DEFAULT_CONFIG: WallpaperConfig = {
+  mode: 'mat',
   width: 1920,
   height: 1080,
   bgMode: 'gradient',
@@ -189,6 +220,22 @@ export const DEFAULT_CONFIG: WallpaperConfig = {
   rulerNumbers: true,
   geometry: 'angles',
   geometryOpacity: 0.22,
+  topoSeed: 1042,
+  topoLevels: 12,
+  topoScale: 1.25,
+  topoOctaves: 3,
+  topoWarp: 0.65,
+  topoLineWidth: 1.2,
+  topoIndexEvery: 4,
+  topoIndexMultiplier: 2.2,
+  topoOpacity: 0.72,
+  topoColor: '#ffffff',
+  topoStyle: 'lines',
+  topoDash: 'solid',
+  topoElevationShading: 0.35,
+  topoFrame: 'full',
+  topoEdgeFade: 0,
+  topoSmoothness: 88,
   quoteEnabled: true,
   quoteLine1: 'Measure twice.',
   quoteLine2: 'Build what lasts.',

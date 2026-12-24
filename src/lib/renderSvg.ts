@@ -11,6 +11,7 @@ import {
   hexToRgba,
 } from './wallpaperMath';
 import { getFontStack } from './renderCanvas';
+import { generateTopoContours, polyToSvgPath } from './topoEngine';
 
 function arcPathSvg(
   cx: number,
@@ -74,8 +75,101 @@ export function generateWallpaperSvg(config: WallpaperConfig): string {
     body.push(`<rect width="${width}" height="${height}" fill="url(#vig-grad)" />`);
   }
 
+  const showMat = config.mode === 'mat' || config.mode === 'both';
+  const showTopo = config.mode === 'topo' || config.mode === 'both';
+
+  // Topographic contours (smooth Bézier vector SVG paths + optional filled isobands)
+  if (showTopo && config.topoOpacity > 0) {
+    const framed = config.topoFrame === 'framed';
+    const ox = framed ? left : 0;
+    const oy = framed ? top : 0;
+    const tw = framed ? gridW : width;
+    const th = framed ? gridH : height;
+    const includeFill = config.topoStyle === 'filled' || config.topoStyle === 'both';
+    const drawLines = config.topoStyle === 'lines' || config.topoStyle === 'both';
+
+    const topo = generateTopoContours({
+      seed: config.topoSeed,
+      levels: config.topoLevels,
+      scale: config.topoScale,
+      octaves: config.topoOctaves,
+      warp: config.topoWarp,
+      smoothness: config.topoSmoothness,
+      aspect: tw / Math.max(1, th),
+      includeFill,
+    });
+
+    const topoEls: string[] = [];
+    const totalLevels = Math.max(1, topo.levels.length);
+
+    if (includeFill) {
+      for (const lvl of topo.levels) {
+        if (lvl.fillPolys.length === 0) continue;
+        const elev = lvl.levelIndex / Math.max(1, totalLevels - 1);
+        const alpha =
+          config.topoOpacity * (0.04 + elev * 0.16 * (0.4 + 0.6 * config.topoElevationShading));
+        const d = lvl.fillPolys
+          .map((poly) => {
+            const pts = poly
+              .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${(ox + p.x * tw).toFixed(2)} ${(oy + p.y * th).toFixed(2)}`)
+              .join(' ');
+            return `${pts} Z`;
+          })
+          .join(' ');
+        topoEls.push(`<path d="${d}" fill="${hexToRgba(config.topoColor, alpha)}" stroke="none" />`);
+      }
+    }
+
+    if (drawLines) {
+      const baseLw = Math.max(0.5, config.topoLineWidth * scale);
+      const dash = `${Math.max(4, 7 * scale).toFixed(1)} ${Math.max(3, 6 * scale).toFixed(1)}`;
+      for (const lvl of topo.levels) {
+        if (lvl.polylines.length === 0) continue;
+        const isIndex =
+          config.topoIndexEvery > 0 && (lvl.levelIndex + 1) % config.topoIndexEvery === 0;
+        const elev = lvl.levelIndex / Math.max(1, totalLevels - 1);
+        const shadeFactor =
+          1 - config.topoElevationShading + config.topoElevationShading * (0.42 + 0.58 * elev);
+        const alpha = Math.min(
+          1,
+          config.topoOpacity * shadeFactor * (isIndex ? 1.0 : config.topoIndexEvery > 0 ? 0.58 : 0.85)
+        );
+        const lw = isIndex ? baseLw * config.topoIndexMultiplier : baseLw;
+        const d = lvl.polylines
+          .map((poly) => polyToSvgPath(poly, ox, oy, tw, th))
+          .filter(Boolean)
+          .join(' ');
+        if (!d) continue;
+        const dashAttr = config.topoDash === 'dashed' && !isIndex ? ` stroke-dasharray="${dash}"` : '';
+        topoEls.push(
+          `<path d="${d}" fill="none" stroke="${hexToRgba(config.topoColor, alpha)}" stroke-width="${lw.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"${dashAttr} />`
+        );
+      }
+    }
+
+    if (config.topoEdgeFade > 0) {
+      const outerR = Math.max(tw, th) * 0.65;
+      defs.push(
+        `<radialGradient id="topo-fade" gradientUnits="userSpaceOnUse" cx="${(ox + tw * 0.5).toFixed(1)}" cy="${(oy + th * 0.5).toFixed(1)}" r="${outerR.toFixed(1)}">` +
+          `<stop offset="25%" stop-color="${hexToRgba(config.bgColor, 0)}" />` +
+          `<stop offset="100%" stop-color="${hexToRgba(config.bgColor, Math.min(1, config.topoEdgeFade * 0.96))}" />` +
+          `</radialGradient>`
+      );
+      topoEls.push(`<rect x="${ox.toFixed(2)}" y="${oy.toFixed(2)}" width="${tw.toFixed(2)}" height="${th.toFixed(2)}" fill="url(#topo-fade)" />`);
+    }
+
+    const clipAttr = framed ? ` clip-path="url(#grid-clip)"` : '';
+    body.push(`<g${clipAttr}>${topoEls.join('')}</g>`);
+
+    if (framed && !showMat) {
+      body.push(
+        `<rect x="${ox.toFixed(2)}" y="${oy.toFixed(2)}" width="${tw.toFixed(2)}" height="${th.toFixed(2)}" fill="none" stroke="${hexToRgba(config.topoColor, Math.min(1, config.topoOpacity * 0.65))}" stroke-width="${Math.max(0.75, 1.15 * scale).toFixed(2)}" />`
+      );
+    }
+  }
+
   // Grid lines
-  if (config.gridEnabled && config.gridOpacity > 0) {
+  if (showMat && config.gridEnabled && config.gridOpacity > 0) {
     const minorPaths: string[] = [];
     const majorPaths: string[] = [];
 
@@ -105,14 +199,14 @@ export function generateWallpaperSvg(config: WallpaperConfig): string {
     body.push(
       `<rect x="${left.toFixed(2)}" y="${top.toFixed(2)}" width="${gridW.toFixed(2)}" height="${gridH.toFixed(2)}" fill="none" stroke="${hexToRgba(inkBase, Math.min(1, config.gridOpacity * 1.45))}" stroke-width="${Math.max(thickness, 1.25 * scale).toFixed(2)}" />`
     );
-  } else if (config.rulerStyle !== 'none') {
+  } else if (showMat && config.rulerStyle !== 'none') {
     body.push(
       `<rect x="${left.toFixed(2)}" y="${top.toFixed(2)}" width="${gridW.toFixed(2)}" height="${gridH.toFixed(2)}" fill="none" stroke="${hexToRgba(inkBase, Math.min(1, Math.max(0.18, config.gridOpacity)))}" stroke-width="${Math.max(0.75 * scale, 0.75).toFixed(2)}" />`
     );
   }
 
   // Geometry overlays
-  if (config.geometry !== 'none' && config.geometryOpacity > 0) {
+  if (showMat && config.geometry !== 'none' && config.geometryOpacity > 0) {
     const geoColor = hexToRgba(inkBase, config.geometryOpacity);
     const geoStrong = hexToRgba(inkBase, Math.min(1, config.geometryOpacity * 1.55));
     const geoSoft = hexToRgba(inkBase, config.geometryOpacity * 0.6);
@@ -187,7 +281,7 @@ export function generateWallpaperSvg(config: WallpaperConfig): string {
   }
 
   // Rulers
-  if (config.rulerStyle !== 'none') {
+  if (showMat && config.rulerStyle !== 'none') {
     const rulerInk = hexToRgba(inkBase, Math.min(1, Math.max(0.45, config.gridOpacity * 2.1)));
     const rulerSubInk = hexToRgba(inkBase, Math.min(1, Math.max(0.28, config.gridOpacity * 1.35)));
     const tickThick = Math.max(0.75, 1.05 * scale);

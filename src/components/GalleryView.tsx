@@ -1,16 +1,58 @@
+import { useState } from 'react';
 import { WALLPAPER_PRESETS } from '../data/presets';
 import { WallpaperConfig } from '../types/wallpaper';
 import { WallpaperCanvas } from './WallpaperCanvas';
+
+type Filter = 'all' | 'topo' | 'mat';
 
 interface GalleryViewProps {
   onSelectPreset: (config: WallpaperConfig) => void;
 }
 
 export function GalleryView({ onSelectPreset }: GalleryViewProps) {
+  const [filter, setFilter] = useState<Filter>('all');
+
+  const visible =
+    filter === 'all'
+      ? WALLPAPER_PRESETS
+      : WALLPAPER_PRESETS.filter((p) => p.category === filter);
+
+  const filters: { value: Filter; label: string }[] = [
+    { value: 'all', label: 'All' },
+    { value: 'topo', label: 'Topographic' },
+    { value: 'mat', label: 'Cutting Mat' },
+  ];
+
   return (
-    <main className="mx-auto w-full max-w-[1440px] flex-1 bg-white px-5 py-8 dark:bg-black sm:px-7 sm:py-10 lg:px-10 lg:py-12">
+    <main className="mx-auto w-full max-w-[1440px] flex-1 bg-white px-5 py-7 dark:bg-black sm:px-7 sm:py-9 lg:px-10 lg:py-10">
+      {/* Minimal sharp filter tabs */}
+      <div className="mb-7 flex items-center justify-between gap-4 border-b border-black/12 pb-4 dark:border-white/12">
+        <div className="inline-flex gap-px border border-black/25 bg-black/25 dark:border-white/25 dark:bg-white/25">
+          {filters.map((f) => {
+            const active = filter === f.value;
+            return (
+              <button
+                key={f.value}
+                type="button"
+                onClick={() => setFilter(f.value)}
+                className={`whitespace-nowrap px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.05em] transition-colors focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:focus-visible:outline-white ${
+                  active
+                    ? 'bg-black text-white dark:bg-white dark:text-black'
+                    : 'bg-white text-black/65 hover:bg-black/[0.04] hover:text-black dark:bg-black dark:text-white/65 dark:hover:bg-white/[0.06] dark:hover:text-white'
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
+        </div>
+        <span className="font-mono tabular-nums text-[11px] text-black/45 dark:text-white/45">
+          {String(visible.length).padStart(2, '0')}
+        </span>
+      </div>
+
       <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-        {WALLPAPER_PRESETS.map((preset, index) => (
+        {visible.map((preset, index) => (
           <button
             key={preset.id}
             type="button"
@@ -34,13 +76,17 @@ export function GalleryView({ onSelectPreset }: GalleryViewProps) {
                 </span>
               </span>
               <span className="font-mono tabular-nums text-[10px] uppercase tracking-[0.05em] text-black/50 dark:text-white/50">
-                {preset.config.geometry === 'none'
-                  ? 'Grid'
-                  : preset.config.geometry === 'quarter-circles'
-                    ? 'Arcs'
-                    : preset.config.geometry === 'golden-spiral'
-                      ? 'Spiral'
-                      : preset.config.geometry}
+                {preset.category === 'topo'
+                  ? preset.config.mode === 'both'
+                    ? 'Survey'
+                    : 'Topo'
+                  : preset.config.geometry === 'none'
+                    ? 'Grid'
+                    : preset.config.geometry === 'quarter-circles'
+                      ? 'Arcs'
+                      : preset.config.geometry === 'golden-spiral'
+                        ? 'Spiral'
+                        : preset.config.geometry}
               </span>
             </div>
           </button>

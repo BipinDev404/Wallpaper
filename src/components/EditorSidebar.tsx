@@ -1,4 +1,4 @@
-import { Download, RotateCcw, Shuffle } from 'lucide-react';
+import { Dices, Download, RotateCcw, Shuffle } from 'lucide-react';
 import {
   BACKGROUND_PRESETS,
   GeometryType,
@@ -7,7 +7,11 @@ import {
   QuotePosition,
   RulerStyle,
   SIZE_PRESETS,
+  TopoDash,
+  TopoFrame,
+  TopoStyle,
   WallpaperConfig,
+  WallpaperMode,
 } from '../types/wallpaper';
 import { clamp, isPhoneAspect } from '../lib/wallpaperMath';
 import {
@@ -27,6 +31,30 @@ interface EditorSidebarProps {
   onExportPng: () => void;
   onExportSvg: () => void;
 }
+
+const MODE_OPTIONS: { value: WallpaperMode; label: string }[] = [
+  { value: 'mat', label: 'Cutting Mat' },
+  { value: 'topo', label: 'Topographic' },
+  { value: 'both', label: 'Both' },
+];
+
+const TOPO_STYLE_OPTIONS: { value: TopoStyle; label: string }[] = [
+  { value: 'lines', label: 'Lines' },
+  { value: 'filled', label: 'Filled' },
+  { value: 'both', label: 'Both' },
+];
+
+const TOPO_DASH_OPTIONS: { value: TopoDash; label: string }[] = [
+  { value: 'solid', label: 'Solid' },
+  { value: 'dashed', label: 'Dashed' },
+];
+
+const TOPO_FRAME_OPTIONS: { value: TopoFrame; label: string }[] = [
+  { value: 'full', label: 'Full bleed' },
+  { value: 'framed', label: 'Framed' },
+];
+
+const INDEX_INTERVALS = [0, 2, 3, 4, 5];
 
 const GEOMETRY_OPTIONS: { value: GeometryType; label: string }[] = [
   { value: 'none', label: 'None' },
@@ -61,10 +89,28 @@ export function EditorSidebar({
   onExportSvg,
 }: EditorSidebarProps) {
   const isPhone = isPhoneAspect(config.width, config.height);
+  const showTopo = config.mode === 'topo' || config.mode === 'both';
+  const showMat = config.mode === 'mat' || config.mode === 'both';
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-white dark:bg-black">
       <div className="subtle-scroll flex-1 overflow-y-auto px-5 pb-6">
+        {/* Style Mode */}
+        <Section title="Style">
+          <SegmentedControl
+            options={MODE_OPTIONS}
+            value={config.mode}
+            onChange={(mode) => {
+              if (mode === 'topo' && config.mode === 'mat') {
+                onChange({ mode, quoteEnabled: false });
+              } else {
+                onChange({ mode });
+              }
+            }}
+            columns={3}
+          />
+        </Section>
+
         {/* Size */}
         <Section title="Size">
           <div className="grid grid-cols-2 gap-px border border-black/20 bg-black/20 dark:border-white/20 dark:bg-white/20">
@@ -169,6 +215,7 @@ export function EditorSidebar({
                       bgGradientColor: preset.gradientColor,
                       bgGradientAngle: preset.gradientAngle,
                       gridColor: preset.defaultInk,
+                      topoColor: preset.defaultInk,
                       quoteColor: preset.defaultQuoteColor,
                     })
                   }
@@ -225,93 +272,292 @@ export function EditorSidebar({
           )}
         </Section>
 
-        {/* Geometry */}
-        <Section title="Geometry">
-          <SegmentedControl
-            options={GEOMETRY_OPTIONS}
-            value={config.geometry}
-            onChange={(geometry) => onChange({ geometry })}
-            columns={3}
-          />
-          {config.geometry !== 'none' && (
+        {/* Topographic Contour Controls */}
+        {showTopo && (
+          <Section
+            title="Topography"
+            action={
+              <button
+                type="button"
+                onClick={() =>
+                  onChange({ topoSeed: Math.floor(1 + Math.random() * 9998) })
+                }
+                className="inline-flex items-center gap-1 border border-black/25 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.04em] text-black transition-colors hover:border-black hover:bg-black hover:text-white dark:border-white/25 dark:text-white dark:hover:border-white dark:hover:bg-white dark:hover:text-black"
+                aria-label="New terrain seed"
+              >
+                <Dices className="h-3 w-3" strokeWidth={1.75} />
+                Seed
+              </button>
+            }
+          >
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[12px] text-black/65 dark:text-white/65">
+                Terrain seed
+              </span>
+              <input
+                type="number"
+                min={1}
+                max={99999}
+                value={config.topoSeed}
+                onChange={(e) => {
+                  const v = parseInt(e.target.value, 10);
+                  if (!Number.isNaN(v)) onChange({ topoSeed: clamp(v, 1, 99999) });
+                }}
+                aria-label="Terrain seed"
+                className="w-[88px] border border-black/25 bg-white px-2 py-1 font-mono tabular-nums text-[11px] text-black focus-visible:border-black focus-visible:outline-none dark:border-white/25 dark:bg-black dark:text-white dark:focus-visible:border-white"
+              />
+            </div>
+
+            <SegmentedControl
+              options={TOPO_STYLE_OPTIONS}
+              value={config.topoStyle}
+              onChange={(topoStyle) => onChange({ topoStyle })}
+              columns={3}
+            />
+
+            <SliderRow
+              label="Contour levels"
+              value={config.topoLevels}
+              min={4}
+              max={24}
+              step={1}
+              onChange={(topoLevels) => onChange({ topoLevels })}
+            />
+
+            <SliderRow
+              label="Scale / Zoom"
+              value={config.topoScale}
+              min={0.4}
+              max={3.0}
+              step={0.05}
+              displayValue={config.topoScale.toFixed(2)}
+              onChange={(topoScale) => onChange({ topoScale })}
+            />
+
+            <SliderRow
+              label="Warp / Flow"
+              value={config.topoWarp}
+              min={0}
+              max={2.0}
+              step={0.05}
+              displayValue={config.topoWarp.toFixed(2)}
+              onChange={(topoWarp) => onChange({ topoWarp })}
+            />
+
+            <SliderRow
+              label="Complexity"
+              value={config.topoOctaves}
+              min={1}
+              max={5}
+              step={1}
+              displayValue={`${config.topoOctaves}`}
+              onChange={(topoOctaves) => onChange({ topoOctaves })}
+            />
+
+            <SliderRow
+              label="Detail resolution"
+              value={config.topoSmoothness}
+              min={40}
+              max={120}
+              step={4}
+              displayValue={`${config.topoSmoothness}`}
+              onChange={(topoSmoothness) => onChange({ topoSmoothness })}
+            />
+
+            {config.topoStyle !== 'filled' && (
+              <>
+                <SliderRow
+                  label="Line weight"
+                  value={config.topoLineWidth}
+                  min={0.5}
+                  max={4}
+                  step={0.1}
+                  displayValue={`${config.topoLineWidth.toFixed(1)}px`}
+                  onChange={(topoLineWidth) => onChange({ topoLineWidth })}
+                />
+
+                <div className="space-y-1.5">
+                  <span className="block text-[12px] text-black/65 dark:text-white/65">
+                    Bold index line
+                  </span>
+                  <div className="grid grid-cols-5 gap-px border border-black/20 bg-black/20 dark:border-white/20 dark:bg-white/20">
+                    {INDEX_INTERVALS.map((interval) => {
+                      const active = config.topoIndexEvery === interval;
+                      return (
+                        <button
+                          key={interval}
+                          type="button"
+                          onClick={() => onChange({ topoIndexEvery: interval })}
+                          className={`py-1.5 font-mono text-[11px] transition-colors focus-visible:z-10 focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-black dark:focus-visible:outline-white ${
+                            active
+                              ? 'bg-black text-white dark:bg-white dark:text-black'
+                              : 'bg-white text-black/65 hover:bg-black/[0.04] hover:text-black dark:bg-black dark:text-white/65 dark:hover:bg-white/[0.06] dark:hover:text-white'
+                          }`}
+                        >
+                          {interval === 0 ? 'Off' : `×${interval}`}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {config.topoIndexEvery > 0 && (
+                  <SliderRow
+                    label="Index weight"
+                    value={config.topoIndexMultiplier}
+                    min={1.2}
+                    max={3.5}
+                    step={0.1}
+                    displayValue={`${config.topoIndexMultiplier.toFixed(1)}×`}
+                    onChange={(topoIndexMultiplier) =>
+                      onChange({ topoIndexMultiplier })
+                    }
+                  />
+                )}
+
+                <SegmentedControl
+                  options={TOPO_DASH_OPTIONS}
+                  value={config.topoDash}
+                  onChange={(topoDash) => onChange({ topoDash })}
+                  columns={2}
+                />
+              </>
+            )}
+
             <SliderRow
               label="Opacity"
-              value={Math.round(config.geometryOpacity * 100)}
-              min={5}
-              max={80}
+              value={Math.round(config.topoOpacity * 100)}
+              min={10}
+              max={100}
               step={1}
-              displayValue={`${Math.round(config.geometryOpacity * 100)}%`}
-              onChange={(v) => onChange({ geometryOpacity: v / 100 })}
+              displayValue={`${Math.round(config.topoOpacity * 100)}%`}
+              onChange={(v) => onChange({ topoOpacity: v / 100 })}
             />
-          )}
-        </Section>
 
-        {/* Grid */}
-        <Section
-          title="Grid"
-          action={
-            <Toggle
-              label=""
-              ariaLabel="Toggle grid"
-              checked={config.gridEnabled}
-              onChange={(gridEnabled) => onChange({ gridEnabled })}
+            <SliderRow
+              label="Elevation shading"
+              value={Math.round(config.topoElevationShading * 100)}
+              min={0}
+              max={100}
+              step={1}
+              displayValue={`${Math.round(config.topoElevationShading * 100)}%`}
+              onChange={(v) => onChange({ topoElevationShading: v / 100 })}
             />
-          }
-        >
-          {config.gridEnabled && (
-            <>
-              <SliderRow
-                label="Cell size"
-                value={config.gridCellSize}
-                min={25}
-                max={120}
-                step={5}
-                displayValue={`${config.gridCellSize}px`}
-                onChange={(gridCellSize) => onChange({ gridCellSize })}
-              />
-              <SliderRow
-                label="Thickness"
-                value={config.gridThickness}
-                min={0.5}
-                max={3}
-                step={0.25}
-                displayValue={`${config.gridThickness}px`}
-                onChange={(gridThickness) => onChange({ gridThickness })}
-              />
-              <SliderRow
-                label="Opacity"
-                value={Math.round(config.gridOpacity * 100)}
-                min={5}
-                max={100}
-                step={1}
-                displayValue={`${Math.round(config.gridOpacity * 100)}%`}
-                onChange={(v) => onChange({ gridOpacity: v / 100 })}
-              />
-              <ColorRow
-                label="Line color"
-                value={config.gridColor}
-                onChange={(gridColor) => onChange({ gridColor })}
-              />
-            </>
-          )}
-        </Section>
 
-        {/* Ruler */}
-        <Section title="Ruler">
-          <SegmentedControl
-            options={RULER_OPTIONS}
-            value={config.rulerStyle}
-            onChange={(rulerStyle) => onChange({ rulerStyle })}
-            columns={3}
-          />
-          {config.rulerStyle !== 'none' && (
-            <Toggle
-              label="Numbers every 5 units"
-              checked={config.rulerNumbers}
-              onChange={(rulerNumbers) => onChange({ rulerNumbers })}
+            <ColorRow
+              label="Contour color"
+              value={config.topoColor}
+              onChange={(topoColor) => onChange({ topoColor })}
             />
-          )}
-        </Section>
+
+            <SegmentedControl
+              options={TOPO_FRAME_OPTIONS}
+              value={config.topoFrame}
+              onChange={(topoFrame) => onChange({ topoFrame })}
+              columns={2}
+            />
+
+            <SliderRow
+              label="Edge fade"
+              value={Math.round(config.topoEdgeFade * 100)}
+              min={0}
+              max={100}
+              step={1}
+              displayValue={`${Math.round(config.topoEdgeFade * 100)}%`}
+              onChange={(v) => onChange({ topoEdgeFade: v / 100 })}
+            />
+          </Section>
+        )}
+
+        {/* Cutting Mat Sections */}
+        {showMat && (
+          <>
+            <Section title="Geometry">
+              <SegmentedControl
+                options={GEOMETRY_OPTIONS}
+                value={config.geometry}
+                onChange={(geometry) => onChange({ geometry })}
+                columns={3}
+              />
+              {config.geometry !== 'none' && (
+                <SliderRow
+                  label="Opacity"
+                  value={Math.round(config.geometryOpacity * 100)}
+                  min={5}
+                  max={80}
+                  step={1}
+                  displayValue={`${Math.round(config.geometryOpacity * 100)}%`}
+                  onChange={(v) => onChange({ geometryOpacity: v / 100 })}
+                />
+              )}
+            </Section>
+
+            <Section
+              title="Grid"
+              action={
+                <Toggle
+                  label=""
+                  ariaLabel="Toggle grid"
+                  checked={config.gridEnabled}
+                  onChange={(gridEnabled) => onChange({ gridEnabled })}
+                />
+              }
+            >
+              {config.gridEnabled && (
+                <>
+                  <SliderRow
+                    label="Cell size"
+                    value={config.gridCellSize}
+                    min={25}
+                    max={120}
+                    step={5}
+                    displayValue={`${config.gridCellSize}px`}
+                    onChange={(gridCellSize) => onChange({ gridCellSize })}
+                  />
+                  <SliderRow
+                    label="Thickness"
+                    value={config.gridThickness}
+                    min={0.5}
+                    max={3}
+                    step={0.25}
+                    displayValue={`${config.gridThickness}px`}
+                    onChange={(gridThickness) => onChange({ gridThickness })}
+                  />
+                  <SliderRow
+                    label="Opacity"
+                    value={Math.round(config.gridOpacity * 100)}
+                    min={5}
+                    max={100}
+                    step={1}
+                    displayValue={`${Math.round(config.gridOpacity * 100)}%`}
+                    onChange={(v) => onChange({ gridOpacity: v / 100 })}
+                  />
+                  <ColorRow
+                    label="Line color"
+                    value={config.gridColor}
+                    onChange={(gridColor) => onChange({ gridColor })}
+                  />
+                </>
+              )}
+            </Section>
+
+            <Section title="Ruler">
+              <SegmentedControl
+                options={RULER_OPTIONS}
+                value={config.rulerStyle}
+                onChange={(rulerStyle) => onChange({ rulerStyle })}
+                columns={3}
+              />
+              {config.rulerStyle !== 'none' && (
+                <Toggle
+                  label="Numbers every 5 units"
+                  checked={config.rulerNumbers}
+                  onChange={(rulerNumbers) => onChange({ rulerNumbers })}
+                />
+              )}
+            </Section>
+          </>
+        )}
 
         {/* Quote */}
         <Section
