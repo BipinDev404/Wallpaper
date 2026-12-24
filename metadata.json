@@ -1,0 +1,6 @@
+{
+  "name": "Wallpaper",
+  "description": "Minimalist cutting-mat wallpaper generator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

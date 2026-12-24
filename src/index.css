@@ -1,0 +1,133 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Custom hairline range input styling for precision drafting controls */
+input[type="range"].draft-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].draft-slider:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+input[type="range"].draft-slider::-webkit-slider-runnable-track {
+  height: 1px;
+  background: #c8c8c3;
+}
+
+.dark input[type="range"].draft-slider::-webkit-slider-runnable-track {
+  background: #363942;
+}
+
+input[type="range"].draft-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5.5px;
+  border-radius: 9999px;
+  background: #18181b;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark input[type="range"].draft-slider::-webkit-slider-thumb {
+  background: #f4f4f5;
+  border: 1.5px solid #141518;
+}
+
+input[type="range"].draft-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.18);
+}
+
+input[type="range"].draft-slider::-moz-range-track {
+  height: 1px;
+  background: #c8c8c3;
+}
+
+.dark input[type="range"].draft-slider::-moz-range-track {
+  background: #363942;
+}
+
+input[type="range"].draft-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #18181b;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark input[type="range"].draft-slider::-moz-range-thumb {
+  background: #f4f4f5;
+  border: 1.5px solid #141518;
+}
+
+/* Subtle custom scrollbars for editor sidebar */
+.subtle-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.subtle-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.subtle-scroll::-webkit-scrollbar-thumb {
+  background: rgba(120, 120, 128, 0.25);
+  border-radius: 3px;
+}
+
+.subtle-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 120, 128, 0.42);
+}
+
+/* Subtle transparency checkerboard hint for swatches or crisp transitions */
+.fade-enter {
+  animation: fadeSlide 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
